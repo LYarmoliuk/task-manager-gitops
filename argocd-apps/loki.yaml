@@ -4,13 +4,13 @@ metadata:
   name: loki
   namespace: argocd
   annotations:
-    argocd.argoproj.io/sync-wave: "1"
+    argocd.argoproj.io/sync-wave: "-1"
 spec:
   project: default
   source:
-    repoURL: "https://grafana.github.io/helm-charts"
+    repoURL: "https://grafana-community.github.io/helm-charts"
     chart: loki
-    targetRevision: "7.7.0"
+    targetRevision: "21.6.5"
     helm:
       valuesObject:
         deploymentMode: SingleBinary
@@ -36,10 +36,10 @@ spec:
           replicas: 1
           resources:
             requests:
-              cpu: "30m"
-              memory: "128Mi"
+              cpu: "20m"
+              memory: "96Mi"
             limits:
-              memory: "384Mi"
+              memory: "256Mi"
           persistence:
             enabled: true
             size: "1Gi"

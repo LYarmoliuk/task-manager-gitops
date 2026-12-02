@@ -4,7 +4,7 @@ metadata:
   name: alloy
   namespace: argocd
   annotations:
-    argocd.argoproj.io/sync-wave: "2"
+    argocd.argoproj.io/sync-wave: "0"
 spec:
   project: default
   source:
@@ -44,6 +44,10 @@ spec:
                   target_label  = "container"
                 }
                 rule {
+                  source_labels = ["__meta_kubernetes_pod_label_app_kubernetes_io_name"]
+                  target_label  = "app"
+                }
+                rule {
                   source_labels = ["__meta_kubernetes_pod_label_rollouts_pod_template_hash"]
                   target_label  = "rollouts_hash"
                 }
@@ -62,9 +66,9 @@ spec:
           resources:
             requests:
               cpu: "10m"
-              memory: "48Mi"
+              memory: "40Mi"
             limits:
-              memory: "128Mi"
+              memory: "96Mi"
   destination:
     server: "https://kubernetes.default.svc"
     namespace: monitoring
