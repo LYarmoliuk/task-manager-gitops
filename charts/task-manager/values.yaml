@@ -69,3 +69,21 @@ existingSecret: ""
 rollout:
   enabled: false
   strategy: {}
+
+# --- Спостережуваність (ЛР-7): значення за замовчуванням
+metrics:
+  enabled: false
+  interval: 15s
+  dashboard:
+    enabled: false
+  alerts:
+    enabled: false
+chaos:
+  failRate: "0"
+analysis:
+  enabled: false
+  successThreshold: 0.95
+  initialDelay: 30s
+  interval: 20s
+  count: 3
+  prometheusAddress: http://kps-prometheus.monitoring.svc.cluster.local:9090

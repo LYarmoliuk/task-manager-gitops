@@ -1,0 +1,12 @@
+{{- if and .Values.metrics.enabled .Values.metrics.dashboard.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "task-manager.fullname" . }}-dashboard
+  labels:
+    {{- include "task-manager.labels" . | nindent 4 }}
+    grafana_dashboard: "1"
+data:
+  task-manager.json: |-
+{{ .Files.Get "dashboards/task-manager.json" | indent 4 }}
+{{- end }}

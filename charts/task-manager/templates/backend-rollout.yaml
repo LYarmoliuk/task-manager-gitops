@@ -57,6 +57,8 @@ spec:
               value: "postgresql+psycopg://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@{{ include "task-manager.fullname" . }}-postgres:5432/$(POSTGRES_DB)"
             - name: APP_VERSION
               value: {{ .Values.config.appVersion | quote }}
+            - name: FAIL_RATE
+              value: {{ .Values.chaos.failRate | default "0" | quote }}
           resources:
             {{- toYaml .Values.backend.resources | nindent 12 }}
           readinessProbe:

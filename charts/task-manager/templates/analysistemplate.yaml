@@ -1,0 +1,25 @@
+{{- if and .Values.rollout.enabled .Values.analysis.enabled }}
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: {{ include "task-manager.fullname" . }}-success-rate
+  labels:
+    {{- include "task-manager.labels" . | nindent 4 }}
+spec:
+  args:
+    - name: canary-hash
+  metrics:
+    - name: success-rate
+      initialDelay: {{ .Values.analysis.initialDelay }}
+      interval: {{ .Values.analysis.interval }}
+      count: {{ .Values.analysis.count }}
+      failureLimit: 0
+      successCondition: result[0] >= {{ .Values.analysis.successThreshold }}
+      provider:
+        prometheus:
+          address: {{ .Values.analysis.prometheusAddress }}
+          query: |
+            sum(rate(http_requests_total{namespace="{{ .Release.Namespace }}",pod=~"{{ include "task-manager.fullname" . }}-backend-{{`{{args.canary-hash}}`}}-.*",status!~"5.."}[1m]))
+            /
+            sum(rate(http_requests_total{namespace="{{ .Release.Namespace }}",pod=~"{{ include "task-manager.fullname" . }}-backend-{{`{{args.canary-hash}}`}}-.*"}[1m]))
+{{- end }}

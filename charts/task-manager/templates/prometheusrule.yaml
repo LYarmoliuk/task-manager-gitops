@@ -1,0 +1,22 @@
+{{- if .Values.metrics.alerts.enabled }}
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ include "task-manager.fullname" . }}-alerts
+  labels:
+    {{- include "task-manager.labels" . | nindent 4 }}
+spec:
+  groups:
+    - name: task-manager.rules
+      rules:
+        - alert: TaskManagerHighErrorRate
+          expr: |
+            sum(rate(http_requests_total{namespace="{{ .Release.Namespace }}",status=~"5.."}[1m]))
+              / sum(rate(http_requests_total{namespace="{{ .Release.Namespace }}"}[1m])) > 0.05
+          for: 15s
+          labels:
+            severity: warning
+          annotations:
+            summary: "Частка відповідей 5xx перевищує 5%"
+            description: "Частка помилок 5xx у {{ .Release.Namespace }} зараз {{`{{ $value | humanizePercentage }}`}}"
+{{- end }}
